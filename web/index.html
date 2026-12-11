@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Othello</title>
+    <link rel="icon" href="images/tom_othello_piece.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="app">
+        <div id="board" role="grid" aria-label="Othello board"></div>
+
+        <aside id="controls">
+            <p>Select options, then press Apply Settings</p>
+
+            <div id="labels" aria-live="polite">
+                <p id="score"></p>
+                <p id="turn"></p>
+            </div>
+
+            <div id="players">
+                <fieldset data-color="0">
+                    <legend>White</legend>
+                </fieldset>
+                <fieldset data-color="1">
+                    <legend>Black</legend>
+                </fieldset>
+            </div>
+
+            <div id="buttons">
+                <button type="button" id="apply">Apply Settings</button>
+                <button type="button" id="reset">Reset</button>
+                <button type="button" id="quit">Quit</button>
+            </div>
+        </aside>
+    </main>
+
+    <div id="quit-screen" hidden>
+        <p>Thanks for playing!</p>
+        <button type="button" id="reopen">Play again</button>
+    </div>
+
+    <script src="othello.js"></script>
+</body>
+</html>

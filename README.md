@@ -22,6 +22,17 @@ Reset are disabled while gameplay is absent.
 
 There is three difficulty for the computer: level 1,2, and 3 which refer to the number of move that they will look ahead. 
 
+## Playing in the browser
+
+The `web/` folder is a version of the game that runs in a browser, written in
+plain HTML, CSS and JavaScript. It has the same rules, menu, labels and
+computer levels as the JavaFX version, and the computer players use the same
+minimax search and board weights. Open `web/index.html` in a browser to play
+it locally.
+
+`vercel.json` tells Vercel to serve only the `web/` folder, so the Java source
+is not part of the website.
+
 ## Reference 
 Any online textbook or video about Othello MinMax should work.
 
