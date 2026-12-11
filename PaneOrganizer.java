@@ -4,7 +4,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 
 /**
- * The class that handle the window
+ * The class that handle the window.
  * The board will be in the center while the control menu lay on the right.
  */
 public class PaneOrganizer {
@@ -27,7 +27,7 @@ public class PaneOrganizer {
     }
 
     /**
-     * Returns the root pane for the application scene.
+     * Return the root scene
      * @return the layout containing the board and the controls
      */
     public BorderPane getRoot() {

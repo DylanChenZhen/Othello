@@ -24,8 +24,11 @@ public class App extends Application {
         stage.show();
     }
 
+    /*
+    * Here is the mainline! No need to change this.
+    */
     public static void main(String[] argv) {
-        // Launch is inherited from Application
+        // launch is a method inherited from Application
         launch(argv);
     }
 }

@@ -3,9 +3,7 @@ package othello;
 import javafx.scene.layout.Pane;
 
 /**
- * The top-level logic class. It creates the board and the referee, and gives
- * the Controls simple methods for choosing the players and resetting the game.
- * This class creates the board and the methods for choosing the players/other game function.
+ * Creates the board and the referee, and gives the Controls simple methods for choosing the players and resetting the game.
  */
 public class SetupGame {
 

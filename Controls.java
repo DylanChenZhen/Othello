@@ -2,11 +2,9 @@ package othello;
 
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.ToggleGroup;
@@ -14,156 +12,133 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
-/*
- * Controls sets up the GUI for the game menu, allowing the user to pick the
- * game modes and to start and track games. Controls holds a one-way reference
- * to the Game, so it can control the Game's player settings.
+/**
+ * Sets up the game menu on the right of the window. The user picks a human
+ * or a computer level for each color, then applies the settings, resets the
+ * game, or quits. Controls only talks to the game through SetupGame.
  */
 public class Controls {
 
-  private SetupGame game;
+    private SetupGame game;
+    private VBox controlsPane;
 
-  private VBox controlsPane;
+    // Indexed by color, then by mode: 0 is human and 1-3 are computer levels.
+    private RadioButton[][] modeButtons;
 
-  // Arrays for player buttons. Each button is checked to see if it is
-  // selected when the user starts each game.
-  private RadioButton[][] playerButtons;
+    /**
+     * Builds the menu: instructions, the referee's labels, the player
+     * choices, and the game buttons.
+     * @param game the game that the menu controls
+     */
+    public Controls(SetupGame game) {
+        this.game = game;
 
-  public Controls(SetupGame othello) {
-    this.game = othello;
+        this.controlsPane = new VBox(Constants.CONTROLS_SPACING);
+        this.controlsPane.setPadding(new Insets(Constants.CONTROLS_PADDING));
+        this.controlsPane.setAlignment(Pos.CENTER);
 
-    this.controlsPane = new VBox();
-    this.controlsPane.setPadding(new Insets(10));
-    this.controlsPane.setSpacing(30);
-    this.controlsPane.setAlignment(Pos.CENTER);
+        this.controlsPane.getChildren().add(
+                new Label("Select options, then press Apply Settings"));
+        // The score and turn labels belong to the Referee, which keeps them updated.
+        this.controlsPane.getChildren().add(this.game.getLabelPane());
 
-    this.setupInstructions();
-    /* TODO: Add score & turn labels.
-
-    this.setupMenu();
-    this.setupGameButtons();
-  }
-
-  // TODO: add the control pane to the this.root pane in Pane Organizer
-  public Pane getPane() {
-    return this.controlsPane;
-  }
-
-  private void setupInstructions() {
-    Label instructionsLabel = new Label(
-        "Select options, then press Apply Settings");
-    this.controlsPane.getChildren().add(instructionsLabel);
-  }
-
-  /*
-   * Sets up the two halves of the player mode menu.
-   */
-  private void setupMenu() {
-    this.playerButtons = new RadioButton[2][4];
-
-    HBox playersMenu = new HBox();
-    playersMenu.setSpacing(10);
-    playersMenu.setAlignment(Pos.CENTER);
-    playersMenu.getChildren().addAll(this.playerMenu(Constants.WHITE),
-        this.playerMenu(Constants.BLACK));
-
-    this.controlsPane.getChildren().add(playersMenu);
-  }
-
-  /*
-   * Provides the menu for each player mode.
-   */
-  private VBox playerMenu(int player) {
-    VBox playerMenu = new VBox();
-    playerMenu.setPrefWidth(Constants.CONTROLS_PANE_WIDTH / 2);
-    playerMenu.setSpacing(10);
-    playerMenu.setAlignment(Pos.CENTER);
-
-    // Player color.
-    String playerColor = "White";
-    if (player == Constants.BLACK) {
-      playerColor = "Black";
-    }
-    Label playerName = new Label(playerColor);
-
-    // Radio button group for player mode.
-    ToggleGroup toggleGroup = new ToggleGroup();
-
-    // Human player.
-    RadioButton humanButton = new RadioButton("Human         ");
-    humanButton.setToggleGroup(toggleGroup);
-    humanButton.setSelected(true);
-    this.playerButtons[player][0] = humanButton;
-
-    // Computer Players.
-    for (int i = 1; i < 4; i++) {
-      RadioButton computerButton = new RadioButton("Computer " + i + "  ");
-      computerButton.setToggleGroup(toggleGroup);
-      this.playerButtons[player][i] = computerButton;
-
-      // Enables deterministic button when Computer player selected.
-
+        this.setupPlayersMenu();
+        this.setupGameButtons();
     }
 
-    // Checkbox for deterministic play. Only enabled when computer player
-    // selected. This is ONLY for Bells&Whistles
-
-    // Visually add the player mode menu.
-    playerMenu.getChildren().add(playerName);
-    for (RadioButton rb : this.playerButtons[player]) {
-      playerMenu.getChildren().add(rb);
+    /**
+     * Returns the controls menu so the PaneOrganizer can add it to the root pane.
+     * @return the pane holding the whole menu
+     */
+    public Pane getPane() {
+        return this.controlsPane;
     }
 
-    return playerMenu;
-  }
+    /**
+     * Puts the White and Black player menus side by side.
+     */
+    private void setupPlayersMenu() {
+        this.modeButtons = new RadioButton[Constants.COLOR_NAMES.length][];
 
-  private void setupGameButtons() {
-    Button applySettingsButton = new Button("Apply Settings");
-    applySettingsButton.setOnAction((ActionEvent e)->this.applySettings(e));
-    applySettingsButton.setFocusTraversable(false);
+        HBox playersMenu = new HBox(Constants.MENU_SPACING,
+                this.createPlayerMenu(Constants.WHITE),
+                this.createPlayerMenu(Constants.BLACK));
+        playersMenu.setAlignment(Pos.CENTER);
 
-    Button resetButton = new Button("Reset");
-    resetButton.setOnAction((ActionEvent e)-> this.resetHandler(e));
-    resetButton.setFocusTraversable(false);
+        this.controlsPane.getChildren().add(playersMenu);
+    }
 
-    Button quitButton = new Button("Quit");
-    quitButton.setOnAction((ActionEvent e)->Platform.exit());
-    quitButton.setFocusTraversable(false);
+    /**
+     * Makes one color's menu: its name above one radio button per mode.
+     * Human is selected to begin with.
+     * @param color the color this menu chooses a player for
+     * @return the menu for that color
+     */
+    private VBox createPlayerMenu(int color) {
+        VBox playerMenu = new VBox(Constants.MENU_SPACING);
+        playerMenu.setPrefWidth(Constants.CONTROLS_PANE_WIDTH / 2);
+        playerMenu.setAlignment(Pos.CENTER);
+        playerMenu.getChildren().add(new Label(Constants.COLOR_NAMES[color]));
 
-    this.controlsPane.getChildren().addAll(applySettingsButton, resetButton,
-        quitButton);
-  }
-
-  /*
-   * Handler for Apply Settings button.
-   */
-
-    public void applySettings(ActionEvent e) {
-
-      // Determine game play mode for each player.
-      int whitePlayerMode = 0;
-      int blackPlayerMode = 0;
-      for (int player = 0; player < 2; player++) {
-        for (int mode = 0; mode < 4; mode++) {
-          if (this.playerButtons[player][mode].isSelected()) {
-            if (player == Constants.WHITE) {
-              whitePlayerMode = mode;
-            } else {
-              blackPlayerMode = mode;
+        ToggleGroup toggleGroup = new ToggleGroup();
+        RadioButton[] buttons = new RadioButton[Constants.MAX_COMPUTER_LEVEL + 1];
+        for (int mode = 0; mode < buttons.length; mode++) {
+            // Trailing spaces keep the buttons the same width so they line up.
+            String text = "Computer " + mode + "  ";
+            if (mode == Constants.HUMAN_MODE) {
+                text = "Human         ";
             }
-          }
+            buttons[mode] = new RadioButton(text);
+            buttons[mode].setToggleGroup(toggleGroup);
+            playerMenu.getChildren().add(buttons[mode]);
         }
-      }
+        buttons[Constants.HUMAN_MODE].setSelected(true);
+        this.modeButtons[color] = buttons;
 
-      /* TODO: Set the Game's players, which starts the game. whitePlayerMode and blackPlayerMode store the modes of
-          the players, where 0 is HumanPlayer, and 1-3 are levels 1-3 of ComputerPlayer respectively.
+        return playerMenu;
+    }
 
+    /**
+     * Adds the Apply Settings, Reset and Quit buttons. None of them can take
+     * keyboard focus.
+     */
+    private void setupGameButtons() {
+        Button applySettingsButton = new Button("Apply Settings");
+        applySettingsButton.setOnAction((ActionEvent e) -> this.applySettings());
 
-  }
+        Button resetButton = new Button("Reset");
+        resetButton.setOnAction((ActionEvent e) -> this.game.reset());
 
-  /* TODO: Reset
-    public void resetHandler(ActionEvent e){ }
+        Button quitButton = new Button("Quit");
+        quitButton.setOnAction((ActionEvent e) -> Platform.exit());
 
+        for (Button button : new Button[] {applySettingsButton, resetButton, quitButton}) {
+            button.setFocusTraversable(false);
+            this.controlsPane.getChildren().add(button);
+        }
+    }
 
+    /**
+     * Gives the game the mode selected for each color. This starts the game,
+     * or continues it with the new players.
+     */
+    private void applySettings() {
+        this.game.setPlayers(this.getSelectedMode(Constants.WHITE),
+                this.getSelectedMode(Constants.BLACK));
+    }
 
+    /**
+     * Finds which mode is selected in one color's menu.
+     * @param color the color whose menu to check
+     * @return 0 for a human, 1-3 for a computer of that level
+     */
+    private int getSelectedMode(int color) {
+        RadioButton[] buttons = this.modeButtons[color];
+        for (int mode = 0; mode < buttons.length; mode++) {
+            if (buttons[mode].isSelected()) {
+                return mode;
+            }
+        }
+        return Constants.HUMAN_MODE;
+    }
 }

@@ -7,15 +7,20 @@ Othello is developed in java with the knowledge I gained through my cs class and
 I am using some helper function that's provided by the class for javafx in general, not related to othello itself. 
 
 ## Running the project
-1. Clone the project 
+
+Run these commands from this directory with a JDK that includes JavaFX.
+
 ```sh
-git clone https://github.com/DylanChenZhen/Othello.git
+mkdir -p out
+javac -d out *.java
+java -cp out othellos.Othellos.App
 ```
-2. Compile it
-```sh
-javac *.java
-java main.app
-```
+
+The preview shows the starting board and the right-side menu. The player
+options can be selected, and Quit closes the window. Apply Settings and
+Reset are disabled while gameplay is absent.
+
+There is three difficulty for the computer: level 1,2, and 3 which refer to the number of move that they will look ahead. 
 
 ## Reference 
 Any online textbook or video about Othello MinMax should work.
